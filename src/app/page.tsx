@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { CloneResponse } from "@/components/CloneResponse";
 import { PitchPanel } from "@/components/PitchPanel";
+import { StarField } from "@/components/StarField";
 import type { Intensity, RoastResponse } from "@/lib/types";
 
 export default function Home() {
@@ -31,9 +32,7 @@ export default function Home() {
 
       const data = (await res.json()) as RoastResponse & { error?: string };
 
-      if (!res.ok) {
-        throw new Error(data.error ?? "Something went wrong");
-      }
+      if (!res.ok) throw new Error(data.error ?? "Something went wrong");
 
       setResponse(data);
     } catch (err) {
@@ -44,43 +43,130 @@ export default function Home() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(163,230,53,0.12),_transparent_40%),radial-gradient(circle_at_80%_20%,_rgba(244,63,94,0.08),_transparent_30%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(9,9,11,0.8))]" />
+    <div className="relative min-h-screen">
+      <StarField />
 
-      <div className="relative mx-auto flex min-h-screen max-w-3xl flex-col px-4 py-10 sm:px-6">
-        <header className="mb-10 text-center">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950/80 px-3 py-1 text-xs uppercase tracking-[0.25em] text-zinc-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
-            Hackathon mode
-          </p>
-          <h1 className="text-4xl font-black tracking-tight text-white sm:text-5xl">
-            Roast or <span className="text-lime-400">Ship</span>
+      {/* Grid overlay */}
+      <div className="pointer-events-none fixed inset-0 grid-bg opacity-60" aria-hidden="true" />
+
+      {/* Radial aurora glows */}
+      <div
+        className="pointer-events-none fixed inset-0"
+        aria-hidden="true"
+        style={{
+          background: `
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(99,179,237,0.12) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 80% 10%, rgba(167,139,250,0.10) 0%, transparent 50%),
+            radial-gradient(ellipse 50% 30% at 50% 100%, rgba(244,114,182,0.06) 0%, transparent 50%)
+          `,
+        }}
+      />
+
+      {/* Scan-line effect */}
+      <div
+        className="pointer-events-none fixed inset-0 overflow-hidden opacity-[0.015]"
+        aria-hidden="true"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.3) 2px, rgba(255,255,255,0.3) 4px)",
+        }}
+      />
+
+      <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-10 sm:px-6">
+        {/* ── Nav ── */}
+        <nav className="mb-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div
+              className="h-7 w-7 rounded-lg"
+              style={{
+                background: "linear-gradient(135deg, #63b3ed, #a78bfa)",
+                boxShadow: "0 0 14px rgba(99,179,237,0.5)",
+              }}
+            />
+            <span className="text-sm font-bold tracking-wider text-white/80 uppercase">
+              Roast<span className="text-gradient"> or </span>Ship
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
+            <span
+              className="h-1.5 w-1.5 animate-pulse rounded-full"
+              style={{ background: "#4ade80", boxShadow: "0 0 6px #4ade80" }}
+            />
+            <span className="font-mono text-xs text-white/50">v1.0 · HACKATHON MODE</span>
+          </div>
+        </nav>
+
+        {/* ── Hero ── */}
+        <header className="mb-16 text-center">
+          <div className="animate-fade-up mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-[0.3em] text-white/40">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: "#a78bfa", boxShadow: "0 0 6px #a78bfa" }}
+            />
+            AI-powered idea roaster
+          </div>
+
+          <h1 className="animate-fade-up delay-100 mt-4 text-[clamp(2.8rem,8vw,6rem)] font-black leading-none tracking-tight text-white">
+            Your idea
+            <br />
+            <span className="text-gradient animate-glitch">deserves the truth.</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-zinc-400">
-            Pitch your hackathon idea out loud. Your AI clone will roast the delusion, then hand you
-            a ruthless 48-hour build plan.
+
+          <p className="animate-fade-up delay-200 mx-auto mt-6 max-w-lg text-base leading-relaxed text-white/40">
+            Drop your hackathon pitch. Your AI clone will tear it apart — then hand you a
+            ruthless plan to actually ship it.
           </p>
+
+          {/* Stats row */}
+          <div className="animate-fade-up delay-300 mt-10 flex items-center justify-center gap-8">
+            {[
+              { value: "10k+", label: "ideas roasted" },
+              { value: "48h", label: "to ship an MVP" },
+              { value: "0%", label: "delusion tolerated" },
+            ].map((stat) => (
+              <div key={stat.label} className="text-center">
+                <div className="text-xl font-black text-gradient">{stat.value}</div>
+                <div className="mt-0.5 text-xs text-white/30 uppercase tracking-widest">{stat.label}</div>
+              </div>
+            ))}
+          </div>
         </header>
 
+        {/* ── Pitch form ── */}
         <PitchPanel onSubmit={handleSubmit} loading={loading} />
 
         {error && (
-          <div className="mt-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+          <div
+            className="animate-fade-up mt-6 rounded-2xl border px-5 py-4 text-sm"
+            style={{
+              background: "rgba(244, 63, 94, 0.08)",
+              borderColor: "rgba(244, 63, 94, 0.3)",
+              color: "#fda4af",
+            }}
+          >
+            <span className="mr-2 font-mono font-bold text-rose-400">ERROR:</span>
             {error}
           </div>
         )}
 
         {response && (
-          <div className="mt-8">
+          <div className="mt-10">
             <CloneResponse response={response} idea={lastIdea} />
           </div>
         )}
 
-        <footer className="mt-auto pt-12 text-center text-xs text-zinc-600">
-          Built for hackathons · Roasts ideas, not people · Now go ship something
+        {/* ── Footer ── */}
+        <footer className="mt-24 border-t border-white/5 pt-8 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-white/20">
+            <span>Built for hackathons</span>
+            <span className="h-1 w-1 rounded-full bg-white/10" />
+            <span>Roasts ideas, not people</span>
+            <span className="h-1 w-1 rounded-full bg-white/10" />
+            <span>Now go ship something</span>
+          </div>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }
